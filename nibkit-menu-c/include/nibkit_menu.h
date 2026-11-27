@@ -138,6 +138,12 @@ const uint8_t *nib_menu_render(NibMenu *m, int *width, int *height);
 const uint8_t *nib_top_paused(NibMenu *m, const uint8_t *game, int gw, int gh,
                               const char *title, const char *subtitle, int *width, int *height);
 
+/* Saving on exit: `game` scaled by nearest pixel behind a deep 82% black scrim, with `title`
+ * (the game's name) large in bold white and `status` ("Saving your place…" / "Saving…") in bold
+ * gold underneath. */
+const uint8_t *nib_top_saving(NibMenu *m, const uint8_t *game, int gw, int gh,
+                              const char *title, const char *status, int *width, int *height);
+
 /* On a shelf of save states: the highlighted one's `picture` large (NULL for an empty slot), its
  * `name` ("Slot 2") beside it, `under` that ("Quick slot", or NULL), then `n` lines of
  * `labels[i]` and `values[i]` ("Saved", "Today 4:41 PM"). */

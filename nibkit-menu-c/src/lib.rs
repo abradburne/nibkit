@@ -588,6 +588,69 @@ pub unsafe extern "C" fn nib_top_paused(
     c.px.as_ptr()
 }
 
+/// The saving / exiting top screen: `game` scaled (nearest pixel, keeping its shape) to fill the
+/// screen behind a deep 82% black scrim, with `title` large in bold white and `status`
+/// ("Saving your place…" or "Saving…") in bold gold underneath.
+///
+/// # Safety
+/// As `nib_top_paused`.
+#[no_mangle]
+pub unsafe extern "C" fn nib_top_saving(
+    m: *mut NibMenu,
+    game: *const u8,
+    gw: c_int,
+    gh: c_int,
+    title: *const c_char,
+    status: *const c_char,
+    width: *mut c_int,
+    height: *mut c_int,
+) -> *const u8 {
+    // SAFETY: the caller's promises, passed on.
+    let (Some(m), game, title, status) = (
+        unsafe { m.as_mut() },
+        unsafe { picture(game, gw, gh) },
+        unsafe { text(title) },
+        unsafe { text(status) },
+    ) else {
+        return std::ptr::null();
+    };
+    let c = &mut m.top;
+    c.clear(nibkit::menu::colour::BLACK);
+    if let Some((px, w, h)) = game {
+        let k = (nibkit::menu::W / w as f32).min(nibkit::menu::H / h as f32);
+        let (dw, dh) = (w as f32 * k, h as f32 * k);
+        let place = Draw::Picture {
+            index: 0,
+            x: (nibkit::menu::W - dw) / 2.0,
+            y: (nibkit::menu::H - dh) / 2.0,
+            w: dw,
+            h: dh,
+            faded: false,
+        };
+        c.draw(&m.fonts, &[place], |_| Some((px, w, h)));
+        for p in c.px.chunks_exact_mut(4) {
+            for v in &mut p[..3] {
+                *v = (*v as f32 * 0.18).round() as u8;
+            }
+        }
+    }
+    let fonts = &m.fonts;
+    let mut text =
+        top::paused_measured(&title, &status, |s, size, bold| fonts.width(s, size, bold));
+    for d in &mut text {
+        if let Draw::Text { colour, bold, .. } = d {
+            if *colour == nibkit::menu::colour::DIM {
+                *colour = nibkit::menu::colour::GOLD;
+                *bold = true;
+            }
+        }
+    }
+    c.draw(fonts, &text, |_| None);
+    // SAFETY: our caller's promise that `width` and `height` are NULL or writable.
+    unsafe { size_out(c, width, height) };
+    c.px.as_ptr()
+}
+
 /// The top screen on a shelf of save states: the highlighted one's `picture` large (NULL for an
 /// empty slot), its `name` beside it, `under` that ("Quick slot", or NULL), then `n` lines of
 /// `labels[i]` and `values[i]` ("Saved", "Today 4:41 PM").

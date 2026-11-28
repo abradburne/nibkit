@@ -579,7 +579,7 @@ dependencies = [
 
 [[package]]
 name = "nib-cheevos"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "cc",
  "chd",
@@ -590,7 +590,7 @@ dependencies = [
 
 [[package]]
 name = "nibkit"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "fontdue",
  "libc",
@@ -602,7 +602,7 @@ dependencies = [
 
 [[package]]
 name = "nibkit-menu-c"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "libc",
  "nibkit",

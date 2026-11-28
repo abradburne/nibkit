@@ -4,6 +4,13 @@ nibkit, nibkit-menu-c and nib-cheevos, which are released together. Until 0.1.0 
 nibkit-menu-c lived in nibOS's repository (`sdk/nibkit`, `sdk/nibkit-menu-c`), where their
 history starts.
 
+## 0.6.1
+
+- **nibkit-menu-c** (header 0.4.1): `nib_top_saving`, the top screen while a game saves on its
+  way out: the game's last frame behind a deep scrim, its title in white and a status line in
+  gold under it ("Saving your place…"), as DSlot's launch screen and nibcase's exit screen
+  look.
+
 ## 0.6.0
 
 - **battery**: nibOS's low-battery alerts (nibOS's `nibos-battery`: a warning at 10% and 5%, a

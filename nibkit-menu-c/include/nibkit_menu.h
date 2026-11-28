@@ -31,8 +31,8 @@
 extern "C" {
 #endif
 
-/* This header's version: major * 10000 + minor * 100 + patch (0.4.0). */
-#define NIBKIT_MENU_VERSION 400
+/* This header's version: major * 10000 + minor * 100 + patch (0.4.1). */
+#define NIBKIT_MENU_VERSION 401
 
 /* The library's version, as NIBKIT_MENU_VERSION in the header it was built with: a program
  * that uses a function added after the oldest library it supports checks it at run time. */
@@ -138,7 +138,7 @@ const uint8_t *nib_menu_render(NibMenu *m, int *width, int *height);
 const uint8_t *nib_top_paused(NibMenu *m, const uint8_t *game, int gw, int gh,
                               const char *title, const char *subtitle, int *width, int *height);
 
-/* Saving on exit: `game` scaled by nearest pixel behind a deep 82% black scrim, with `title`
+/* Saving on exit (0.4.1): `game` scaled by nearest pixel behind a deep 82% black scrim, with `title`
  * (the game's name) large in bold white and `status` ("Saving your place…" / "Saving…") in bold
  * gold underneath. */
 const uint8_t *nib_top_saving(NibMenu *m, const uint8_t *game, int gw, int gh,

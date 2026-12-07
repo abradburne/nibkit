@@ -59,7 +59,10 @@ jobs:
           cargo check --lib --features desktop,dslot,menu-raster
           cargo check --lib --no-default-features --features stock,dslot,menu-raster
           cargo check -p nibkit-menu-c --lib
-          cargo check -p nib-cheevos --lib
+      # nib-cheevos needs 1.88: zip 9 (its advisories' fixes) requires it
+      - uses: dtolnay/rust-toolchain@1.88
+      - name: nib-cheevos
+        run: cargo check --locked -p nib-cheevos --lib
 
   aarch64:
     runs-on: ubuntu-latest

@@ -4,6 +4,11 @@ nibkit, nibkit-menu-c and nib-cheevos, which are released together. Until 0.1.0 
 nibkit-menu-c lived in nibOS's repository (`sdk/nibkit`, `sdk/nibkit-menu-c`), where their
 history starts.
 
+## Unreleased
+
+- **nib-cheevos**: `rust-version` 1.88, which zip 9 has needed since 0.4.1 (CI's MSRV job
+  checks it on 1.88, the rest on 1.87).
+
 ## 0.6.1
 
 - **nibkit-menu-c** (header 0.4.1): `nib_top_saving`, the top screen while a game saves on its

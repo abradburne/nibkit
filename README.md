@@ -32,7 +32,7 @@ nibkit = "0.2"                                                         # nibOS; 
 | `net-control` | Joining Wi-Fi and pairing Bluetooth: `net::wifi`, `net::bluetooth` (zbus). |
 | `menu-raster` | `menu`, drawn into an RGBA picture in Roboto Condensed (embedded, SIL OFL 1.1: `assets/OFL.txt`). |
 
-Rust 1.87 or later.
+Rust 1.87 or later (nib-cheevos: 1.88, for zip 9).
 
 ## The crates
 

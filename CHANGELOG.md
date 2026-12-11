@@ -4,7 +4,7 @@ nibkit, nibkit-menu-c and nib-cheevos, which are released together. Until 0.1.0 
 nibkit-menu-c lived in nibOS's repository (`sdk/nibkit`, `sdk/nibkit-menu-c`), where their
 history starts.
 
-## Unreleased
+## 0.6.2
 
 - **nib-cheevos** `hash`: seventeen more consoles in `CONSOLES`, by nibOS's folder names:
   `VB`, `POKE`, `SUPERVISION`, `A2600`, `A7800`, `COLECO`, `INTV`, `VECTREX`, `SGFX` (the PC

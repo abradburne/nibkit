@@ -7,7 +7,9 @@
 //!
 //! Consoles are named as nibOS's `Roms/` folders are ([`CONSOLES`]: `NDS`, `GBA`, `GB`, `GBC`,
 //! `SFC`, `FC`, `FDS`, `MD`, `SMS`, `GG`, `SG1000`, `LYNX`, `NGP`, `PCE`, `PCECD`, `PS`, `PSP`,
-//! `WS`, `GW`), and each is one of rcheevos' `RC_CONSOLE_*` ids.
+//! `WS`, `GW`, `VB`, `POKE`, `SUPERVISION`, `A2600`, `A7800`, `COLECO`, `INTV`, `VECTREX`, `SGFX`,
+//! `PCFX`, `NEOCD`, `DREAMCAST`, `SATURN`, `N64`, `TIC80`, `WASM4`, `ARDUBOY`), and each is one
+//! of rcheevos' `RC_CONSOLE_*` ids.
 //!
 //! A zipped game is the ROM inside it: the first entry, in the zip's order, with one of the
 //! console's extensions ([`zip_member`]), unpacked into memory (at most rhash's 64 MiB) and hashed
@@ -64,6 +66,21 @@ const fn cart(
     }
 }
 
+const fn disc(
+    system: &'static str,
+    id: u32,
+    name: &'static str,
+    extensions: &'static [&'static str],
+) -> Console {
+    Console {
+        system,
+        id,
+        name,
+        extensions,
+        disc: true,
+    }
+}
+
 /// Every console nibOS plays, by its folder name, with rcheevos' id for it
 /// (`include/rc_consoles.h`). A Game Boy game may be either kind, in either folder: many Color
 /// games run on the first Game Boy too, and the hash is the same.
@@ -111,6 +128,26 @@ pub const CONSOLES: &[Console] = &[
     },
     cart("WS", 53, "WonderSwan", &["ws", "wsc"]),
     cart("GW", 60, "Game & Watch", &["mgw"]),
+    cart("VB", 28, "Virtual Boy", &["vb", "vboy"]),
+    cart("POKE", 24, "Pokemon Mini", &["min"]),
+    cart("SUPERVISION", 63, "Watara Supervision", &["sv", "bin"]),
+    cart("A2600", 25, "Atari 2600", &["a26", "bin"]),
+    cart("A7800", 51, "Atari 7800", &["a78", "bin"]),
+    cart("COLECO", 44, "ColecoVision", &["col", "rom", "bin"]),
+    cart("INTV", 45, "Intellivision", &["int", "bin", "rom"]),
+    cart("VECTREX", 46, "Vectrex", &["vec", "gam", "bin"]),
+    // RetroAchievements keeps the SuperGrafx's five games with the PC Engine's.
+    cart("SGFX", 8, "SuperGrafx", &["sgx", "pce"]),
+    disc("PCFX", 49, "PC-FX", &["cue", "chd", "m3u"]),
+    disc("NEOCD", 56, "Neo Geo CD", &["cue", "chd"]),
+    // A GD-ROM as a GDI or a CHD, or a CD image; rhash reads no CDI.
+    disc("DREAMCAST", 40, "Dreamcast", &["gdi", "cue", "chd", "m3u"]),
+    disc("SATURN", 39, "Sega Saturn", &["cue", "chd", "m3u"]),
+    cart("N64", 2, "Nintendo 64", &["z64", "n64", "v64"]),
+    cart("TIC80", 65, "TIC-80", &["tic"]),
+    cart("WASM4", 72, "WASM-4", &["wasm"]),
+    // A `.hex` only: an `.arduboy` package is a zip, which rhash is built here without.
+    cart("ARDUBOY", 71, "Arduboy", &["hex"]),
 ];
 
 /// The console with this folder name (any case).
@@ -482,16 +519,54 @@ mod tests {
         assert_eq!(
             systems,
             [
-                "NDS", "GBA", "GB", "GBC", "SFC", "FC", "FDS", "MD", "SMS", "GG", "SG1000", "LYNX",
-                "NGP", "PCE", "PCECD", "PS", "PSP", "WS", "GW"
+                "NDS",
+                "GBA",
+                "GB",
+                "GBC",
+                "SFC",
+                "FC",
+                "FDS",
+                "MD",
+                "SMS",
+                "GG",
+                "SG1000",
+                "LYNX",
+                "NGP",
+                "PCE",
+                "PCECD",
+                "PS",
+                "PSP",
+                "WS",
+                "GW",
+                "VB",
+                "POKE",
+                "SUPERVISION",
+                "A2600",
+                "A7800",
+                "COLECO",
+                "INTV",
+                "VECTREX",
+                "SGFX",
+                "PCFX",
+                "NEOCD",
+                "DREAMCAST",
+                "SATURN",
+                "N64",
+                "TIC80",
+                "WASM4",
+                "ARDUBOY"
             ]
         );
         // include/rc_consoles.h's numbers.
         let ids: Vec<u32> = CONSOLES.iter().map(|c| c.id).collect();
         assert_eq!(
             ids,
-            [18, 5, 4, 6, 3, 7, 81, 1, 11, 15, 33, 13, 14, 8, 76, 12, 41, 53, 60]
+            [
+                18, 5, 4, 6, 3, 7, 81, 1, 11, 15, 33, 13, 14, 8, 76, 12, 41, 53, 60, 28, 24, 63,
+                25, 51, 44, 45, 46, 8, 49, 56, 40, 39, 2, 65, 72, 71
+            ]
         );
+        assert!(console("SATURN").unwrap().disc && !console("N64").unwrap().disc);
         assert_eq!(console_id("sfc"), Some(3));
         assert_eq!(console_id("PORTS"), None);
         assert!(console("PS").unwrap().disc && !console("PCE").unwrap().disc);
@@ -502,7 +577,26 @@ mod tests {
     #[test]
     fn whole_file_consoles_hash_the_md5() {
         let abc = "900150983cd24fb0d6963f7d28e17f72";
-        for system in ["GB", "GBC", "GBA", "MD", "SMS", "GG", "SG1000", "NGP", "WS"] {
+        for system in [
+            "GB",
+            "GBC",
+            "GBA",
+            "MD",
+            "SMS",
+            "GG",
+            "SG1000",
+            "NGP",
+            "WS",
+            "VB",
+            "POKE",
+            "SUPERVISION",
+            "A2600",
+            "COLECO",
+            "INTV",
+            "VECTREX",
+            "TIC80",
+            "WASM4",
+        ] {
             assert_eq!(buffer(system, "x", b"abc").as_deref(), Ok(abc), "{system}");
         }
     }
@@ -529,8 +623,41 @@ mod tests {
         assert_eq!(buffer("SFC", "x.sfc", &with(b"", 512)).unwrap(), bare);
         assert_eq!(buffer("SFC", "x.sfc", &rom).unwrap(), bare);
         assert_eq!(buffer("PCE", "x.pce", &with(b"", 512)).unwrap(), bare);
+        assert_eq!(buffer("SGFX", "x.sgx", &with(b"", 512)).unwrap(), bare);
+        // An Atari 7800 cart's 128-byte A78 header.
+        let a78 = with(b"\x01ATARI7800", 128);
+        assert_eq!(buffer("A7800", "x.a78", &a78).unwrap(), bare);
+        assert_eq!(buffer("A7800", "x.a78", &rom).unwrap(), bare);
         // A Game Boy keeps everything.
         assert_ne!(buffer("GB", "x.gb", &with(b"", 512)).unwrap(), bare);
+    }
+
+    /// A Nintendo 64 ROM is one game in any of its three byte orders: rhash hashes it as the
+    /// big-endian `.z64`.
+    #[test]
+    fn an_n64_rom_is_the_same_game_in_any_byte_order() {
+        let mut z64: Vec<u8> = (0..0x1000u32).map(|i| (i * 7 % 251) as u8).collect();
+        z64[..4].copy_from_slice(&[0x80, 0x37, 0x12, 0x40]);
+        let v64: Vec<u8> = z64.chunks(2).flat_map(|c| [c[1], c[0]]).collect();
+        let n64: Vec<u8> = z64
+            .chunks(4)
+            .flat_map(|c| [c[3], c[2], c[1], c[0]])
+            .collect();
+        let big = md5(&z64);
+        assert_eq!(buffer("N64", "x.z64", &z64).unwrap(), big);
+        assert_eq!(buffer("N64", "x.v64", &v64).unwrap(), big);
+        assert_eq!(buffer("N64", "x.n64", &n64).unwrap(), big);
+    }
+
+    /// An Arduboy `.hex` is text: the same game whatever its line endings. An `.arduboy`
+    /// package isn't hashed (rhash is built without its zip reader).
+    #[test]
+    fn an_arduboy_hex_is_its_lines() {
+        let unix = b":100000000C94C7000C94EF00\n:00000001FF\n";
+        let dos = b":100000000C94C7000C94EF00\r\n:00000001FF\r\n";
+        let hash = buffer("ARDUBOY", "x.hex", unix).unwrap();
+        assert_eq!(buffer("ARDUBOY", "x.hex", dos).unwrap(), hash);
+        assert!(buffer("ARDUBOY", "x.arduboy", b"PK\x03\x04").is_err());
     }
 
     /// A DS ROM of the smallest shape: header, ARM9 then ARM7 code, the icon block last.

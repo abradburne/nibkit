@@ -6,6 +6,11 @@ history starts.
 
 ## Unreleased
 
+- **nib-cheevos** `hash`: seventeen more consoles in `CONSOLES`, by nibOS's folder names:
+  `VB`, `POKE`, `SUPERVISION`, `A2600`, `A7800`, `COLECO`, `INTV`, `VECTREX`, `SGFX` (the PC
+  Engine's id, as RetroAchievements keeps its games), `PCFX`, `NEOCD`, `DREAMCAST`, `SATURN`,
+  `N64`, `TIC80`, `WASM4` and `ARDUBOY` (a `.hex`; an `.arduboy` package is a zip, which
+  rhash is built without).
 - **nib-cheevos**: `rust-version` 1.88, which zip 9 has needed since 0.4.1 (CI's MSRV job
   checks it on 1.88, the rest on 1.87).
 
